@@ -1,15 +1,15 @@
 // Map secret, map lookup and proofs. Runs on the server only: `secret` must never reach a browser or a log.
 import { randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { buildPoseidon } from "circomlibjs";
 import * as snarkjs from "snarkjs";
 
 export const FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 export const CELLS = 64;
 
-const build = new URL("../circuits/build/", import.meta.url);
-const WASM = fileURLToPath(new URL("dig.wasm", build));
-const ZKEY = fileURLToPath(new URL("dig.zkey", build));
+// Run from the project root: the web server bundles this file, so paths cannot be relative to it.
+const WASM = join(process.cwd(), "circuits/build/dig.wasm");
+const ZKEY = join(process.cwd(), "circuits/build/dig.zkey");
 
 let poseidonPromise;
 async function hash(inputs) {

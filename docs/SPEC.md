@@ -18,6 +18,7 @@ Entry for the BNB Privacy Hackathon, Flap track. Vietnamese version: [SPEC.vi.md
 - After the launch, a later block hash becomes `seed`.
 - A cell holds treasure when the low 3 bits of `Poseidon(secret, seed, cell)` are zero, 1 in 8 on average.
 - Digging takes two transactions. `dig` claims the cell, then `settle` brings a zero-knowledge proof of what is in it.
+- The map server proves a cell only after the chain shows a paid dig for it, a few blocks deep. It holds one secret, and each launch's map secret is derived from it.
 - Each round has 32 digs, shared in proportion to contributions. A new round draws a new map.
 
 ## What is private
@@ -40,7 +41,6 @@ Entry for the BNB Privacy Hackathon, Flap track. Vietnamese version: [SPEC.vi.md
 
 - [x] Circuit and prover
 - [x] Contracts, tested with one wallet against Flap's real Portal on a fork of BNB testnet
-- [ ] Map server
-- [ ] Web app
+- [x] Map server and web app, tested in a browser on a local copy of BNB testnet
 - [ ] BNB testnet deployment
 - [ ] Video, X post and submission

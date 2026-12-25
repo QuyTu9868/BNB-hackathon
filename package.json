@@ -3,21 +3,39 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "local": "node scripts/local.mjs",
+    "test:e2e": "playwright test --trace off",
     "circuit": "bash scripts/build-circuit.sh",
     "fixtures": "node scripts/make-fixtures.mjs",
     "test:prover": "node --test prover/treasure.test.mjs",
     "test:contracts": "cd contracts && forge test"
   },
   "dependencies": {
+    "@rainbow-me/rainbowkit": "2.2.11",
+    "@tanstack/react-query": "5.108.9",
     "circomlib": "2.0.5",
     "circomlibjs": "0.2.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "snarkjs": "0.8.1",
-    "solady": "0.1.27"
+    "solady": "0.1.27",
+    "viem": "2.58.15",
+    "wagmi": "2.19.5"
   },
   "devDependencies": {
     "@foundry-rs/anvil": "1.7.1",
     "@foundry-rs/forge": "1.7.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "circom2": "0.2.23",
-    "forge-std": "github:foundry-rs/forge-std#v1.11.0"
+    "forge-std": "github:foundry-rs/forge-std#v1.11.0",
+    "typescript": "5.9.3"
   }
 }

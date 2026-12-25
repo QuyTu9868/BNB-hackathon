@@ -18,6 +18,7 @@ Bài dự thi BNB Privacy Hackathon, track Flap. Bản tiếng Anh: [SPEC.md](SP
 - Sau khi token lên sàn, mã hash của một block sau đó trở thành `seed`.
 - Một ô có kho báu khi 3 bit cuối của `Poseidon(secret, seed, cell)` bằng 0, trung bình 1 trên 8 ô.
 - Đào cần hai giao dịch. `dig` giữ ô, sau đó `settle` mang bằng chứng ZK về thứ nằm trong ô.
+- Máy chủ bản đồ chỉ chứng minh một ô khi chuỗi cho thấy ô đó đã có lượt đào, nằm sâu vài block. Máy chủ giữ một secret, và secret bản đồ của mỗi đợt được suy ra từ nó.
 - Mỗi vòng có 32 lượt đào, chia theo tỉ lệ góp vốn. Vòng mới có bản đồ mới.
 
 ## Cái gì được giấu
@@ -40,7 +41,6 @@ Bài dự thi BNB Privacy Hackathon, track Flap. Bản tiếng Anh: [SPEC.md](SP
 
 - [x] Mạch ZK và bộ tạo bằng chứng
 - [x] Contract, đã test bằng một ví với Portal thật của Flap trên bản sao BNB testnet
-- [ ] Máy chủ bản đồ
-- [ ] Trang web
+- [x] Máy chủ bản đồ và trang web, đã test bằng trình duyệt trên bản sao BNB testnet
 - [ ] Deploy lên BNB testnet
 - [ ] Video, bài X và nộp bài
