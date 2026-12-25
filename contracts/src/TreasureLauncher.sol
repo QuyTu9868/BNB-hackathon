@@ -46,7 +46,6 @@ contract TreasureLauncher is LauncherBase, Initializable, ReentrancyGuard, IStra
 
     error SaleClosed();
     error ZeroAmount();
-    error TargetExceeded();
     error RefundUnavailable();
     error NothingToRefund();
     error NotLaunched();
@@ -86,11 +85,12 @@ contract TreasureLauncher is LauncherBase, Initializable, ReentrancyGuard, IStra
         IPortal(hub_).lockSalt{value: fee}(c.salt, uint8(IPortalTypes.LaunchKind.DIRECT_V2_POOL_TAX));
     }
 
-    /// @notice Add to the raise. The contribution that reaches the target launches the token.
+    /// @notice Add to the raise. Only what is still missing is taken, so a tiny front-run cannot make the last
+    ///         contribution fail. The contribution that reaches the target launches the token.
     function contribute(uint256 amount) external nonReentrant {
         if (launched || block.timestamp >= saleDeadline) revert SaleClosed();
         if (amount == 0) revert ZeroAmount();
-        if (raised + amount > targetRaise) revert TargetExceeded();
+        if (amount > targetRaise - raised) amount = targetRaise - raised;
 
         raised += amount;
         contributions[msg.sender] += amount;

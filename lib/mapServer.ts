@@ -4,6 +4,7 @@ import { createPublicClient, http, isAddressEqual, zeroAddress, type Address, ty
 import { launcherAbi, portalAbi, vaultAbi } from "./abi";
 import { CELLS, chain, LAUNCHER_FACTORY, PORTAL, RPC_URL, VAULT_FACTORY } from "./config";
 import { commitOf, proveDig } from "../prover/treasure.mjs";
+import { signMap } from "./signer.mjs";
 
 const client = createPublicClient({ chain, transport: http(RPC_URL) });
 
@@ -18,15 +19,22 @@ export class Refused extends Error {
  * One secret per launch, derived from MAP_SECRET, so there is nothing to store. The factory allows each
  * (creator, salt) pair once, so no two launches share a map.
  */
-function secretFor(creator: Address, salt: Hex): bigint {
+function masterSecret(): string {
   const master = process.env.MAP_SECRET;
   if (!master || master.length < 32) throw new Error("MAP_SECRET must be set to at least 32 characters");
+  return master;
+}
+
+function secretFor(creator: Address, salt: Hex): bigint {
+  const master = masterSecret();
   const id = [chain.id, LAUNCHER_FACTORY, creator, salt].join("|").toLowerCase();
   return BigInt("0x" + createHmac("sha256", master).update(id).digest("hex").slice(0, 62)); // 248 bits
 }
 
-export async function commitFor(creator: Address, salt: Hex): Promise<string> {
-  return String(await commitOf(secretFor(creator, salt)));
+export async function commitFor(creator: Address, salt: Hex): Promise<{ commit: string; sig: Hex }> {
+  const commit: bigint = await commitOf(secretFor(creator, salt));
+  const sig = await signMap(masterSecret(), { chainId: chain.id, factory: LAUNCHER_FACTORY, creator, salt, commit });
+  return { commit: String(commit), sig };
 }
 
 // A cell's answer never changes, so repeated requests reuse one proof instead of costing CPU each time.

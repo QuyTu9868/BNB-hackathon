@@ -33,7 +33,7 @@ export function CreateForm() {
       const salt = await mineSalt();
       const response = await fetch(`/api/commit?creator=${address}&salt=${salt}`);
       if (!response.ok) throw new FriendlyError(t.err.server);
-      const { commit } = await response.json();
+      const { commit, sig } = await response.json();
       const fee = await readContract(config, { address: PORTAL, abi: portalAbi, functionName: "SALT_LOCK_FEE" });
       const data = encodeLaunchConfig({
         name: name.trim(),
@@ -42,6 +42,7 @@ export function CreateForm() {
         targetRaise: parseUnits(target, 18),
         saleDuration: BigInt(days * 86_400),
         mapCommit: BigInt(commit),
+        mapSig: sig,
       });
       const receipt = await send(t.tx.create, {
         address: PORTAL, abi: portalAbi, functionName: "newLauncher", args: [LAUNCHER_FACTORY, data], value: fee,

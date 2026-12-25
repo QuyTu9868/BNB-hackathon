@@ -6,10 +6,12 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { createTestClient, encodeDeployData, getContractAddress, http, publicActions, walletActions } from "viem";
 import { bscTestnet } from "viem/chains";
+import { mapSigner } from "../lib/signer.mjs";
 
 const require = createRequire(import.meta.url);
 const root = join(import.meta.dirname, "..");
 const RPC = "http://127.0.0.1:8545";
+const MAP_SECRET = "local-only-secret-do-not-use-anywhere-else";
 const FORK = process.env.BSC_TESTNET_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
 const children = [];
 const stop = (code = 0) => (children.forEach((c) => c.kill()), process.exit(code));
@@ -48,7 +50,7 @@ const verifier = await deploy("DigVerifier");
 const nonce = BigInt(await client.getTransactionCount({ address: account }));
 const predicted = getContractAddress({ from: account, nonce: nonce + 1n });
 const vaultFactory = await deploy("TreasureVaultFactory", [predicted, verifier]);
-const launcherFactory = await deploy("TreasureLauncherFactory", [vaultFactory]);
+const launcherFactory = await deploy("TreasureLauncherFactory", [vaultFactory, mapSigner(MAP_SECRET).address]);
 if (launcherFactory.toLowerCase() !== predicted.toLowerCase()) throw new Error("factory address mismatch");
 
 start(process.execPath, [require.resolve("next/dist/bin/next"), "dev", "-p", "3000"], {
@@ -56,6 +58,6 @@ start(process.execPath, [require.resolve("next/dist/bin/next"), "dev", "-p", "30
   NEXT_PUBLIC_LAUNCHER_FACTORY: launcherFactory,
   NEXT_PUBLIC_VAULT_FACTORY: vaultFactory,
   NEXT_PUBLIC_DEMO_LAUNCHER: "",
-  MAP_SECRET: "local-only-secret-do-not-use-anywhere-else",
+  MAP_SECRET,
   CONFIRMATIONS: "3",
 });

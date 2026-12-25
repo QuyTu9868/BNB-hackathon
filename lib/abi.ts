@@ -6,6 +6,7 @@ export const portalAbi = parseAbi([
   "function newLauncher(address launcherFactory, bytes data) payable returns (address)",
   "function getLauncher(address launcher) view returns (LauncherRecord)",
   "function getLaunchVault(address token) view returns (address vault, address vaultFactory)",
+  "error BadMapSignature()",
 ]);
 
 export const launcherFactoryAbi = parseAbi([
@@ -30,7 +31,6 @@ export const launcherAbi = parseAbi([
   "function claim()",
   "error SaleClosed()",
   "error ZeroAmount()",
-  "error TargetExceeded()",
   "error RefundUnavailable()",
   "error NothingToRefund()",
   "error NothingToClaim()",
@@ -46,7 +46,7 @@ export const vaultAbi = parseAbi([
   "function chest() view returns (uint256)",
   "function digsAllowed(address) view returns (uint256)",
   "function digsUsed(uint256 round, address account) view returns (uint256)",
-  "function digs(uint256 round, uint256 cell) view returns (address digger, uint64 dugAt, bool settled, bool hit)",
+  "function digs(uint256 round, uint256 cell) view returns (address digger, uint64 dugAt, bool settled, bool hit, uint256 prize)",
   "function openIsland()",
   "function dig(uint256 cell)",
   "function settle(uint256 cell, bool hit, uint256[2] a, uint256[2][2] b, uint256[2] c)",
@@ -63,6 +63,7 @@ export const vaultAbi = parseAbi([
   "error BadProof()",
   "error ProofStillPossible()",
   "error RoundNotOver()",
+  "error EmptyChest()",
 ]);
 
 export const tokenAbi = parseAbi([

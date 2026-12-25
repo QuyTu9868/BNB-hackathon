@@ -26,6 +26,9 @@ test("deploying from the browser survives an interruption", async ({ page }) => 
   const text = await page.getByTestId("settings").innerText();
   const [launcherFactory, vaultFactory] = text.match(/0x[0-9a-fA-F]{40}/g)!.map((a) => getAddress(a)) as Address[];
   expect(text).toMatch(/MAP_SECRET=[0-9a-f]{64}$/);
+  await page.reload(); // the secret is never shown again, and never replaced by a different one
+  await expect(page.getByTestId("settings")).toContainText(launcherFactory, { ignoreCase: true });
+  await expect(page.getByTestId("settings")).not.toContainText("MAP_SECRET");
   expect(await chainClient.readContract({ address: vaultFactory, abi: pair, functionName: "launcherFactory" })).toBe(launcherFactory);
   expect(await chainClient.readContract({ address: launcherFactory, abi: pair, functionName: "vaultFactory" })).toBe(vaultFactory);
 });

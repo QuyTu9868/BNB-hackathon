@@ -35,7 +35,7 @@ Bài dự thi BNB Privacy Hackathon, track Flap. Bản tiếng Anh: [SPEC.md](SP
 - **Seed là hash của block.** Validator của block đó có một chút ảnh hưởng. Hash chỉ đọc được trong 256 block. Nếu không ai mở đảo trong thời gian đó, hệ thống chọn block mới.
 - **Trusted setup do một người làm.** Đủ cho demo testnet. Tiền thật cần nhiều bên cùng làm.
 - **Chưa audit.** Giải thưởng có yếu tố may rủi, nên dùng tiền thật cần tư vấn pháp lý.
-- Nếu máy chủ im lặng 10 phút, lượt đào được tính là trúng. Tiền không bị kẹt, và im lặng không bao giờ có lợi cho nhà cái.
+- Quá 10 phút không có câu trả lời thì ai cũng đóng được lượt đào. Không trả thưởng và không hoàn lượt, nên giấu một lần trượt không được gì. Máy chủ có thể không trả lời người đào.
 
 ## Trạng thái
 

@@ -42,6 +42,7 @@ contract TreasureForkTest is TreasureBase {
     address constant ROUTER = 0xc9D63ddCB9549578057EAB6A83a543DdFEE2b8c3;
     address constant TOKEN_IMPL = 0x7777c57ff7dc441c1715b2e36fa581c48B782222;
     uint256 constant TARGET = 3000 ether;
+    uint256 constant MAP_KEY = 0xA11CE; // test-only map server key
 
     address me = address(uint160(0xC0DE0099));
     address portal;
@@ -62,7 +63,7 @@ contract TreasureForkTest is TreasureBase {
         DigVerifier verifier = new DigVerifier();
         address predicted = vm.computeCreateAddress(me, vm.getNonce(me) + 1);
         vaultFactory = new TreasureVaultFactory(predicted, address(verifier));
-        launcherFactory = new TreasureLauncherFactory(address(vaultFactory));
+        launcherFactory = new TreasureLauncherFactory(address(vaultFactory), vm.addr(MAP_KEY));
         assertEq(address(launcherFactory), predicted);
         IUsd(USD).mint(me, 100_000 ether);
         vm.stopPrank();
@@ -91,9 +92,16 @@ contract TreasureForkTest is TreasureBase {
         }
     }
 
+    function _config(uint256 target, uint256 signerKey) internal view returns (TreasureConfig memory c) {
+        c = TreasureConfig("Hidden Treasure", "DIG", "ipfs://demo", _salt(), USD, target, 1 days, commit, "");
+        bytes32 h = keccak256(abi.encode(block.chainid, address(launcherFactory), me, c.salt, c.mapCommit));
+        (uint8 v, bytes32 r, bytes32 s) =
+            vm.sign(signerKey, keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", h)));
+        c.mapSig = abi.encodePacked(r, s, v);
+    }
+
     function _create(uint256 target) internal returns (TreasureLauncher l) {
-        TreasureConfig memory c =
-            TreasureConfig("Hidden Treasure", "DIG", "ipfs://demo", _salt(), USD, target, 1 days, commit);
+        TreasureConfig memory c = _config(target, MAP_KEY);
         uint256 fee = IPortal(portal).SALT_LOCK_FEE();
         vm.prank(me);
         l = TreasureLauncher(IPortal(portal).newLauncher{value: fee}(address(launcherFactory), abi.encode(c)));
@@ -179,11 +187,24 @@ contract TreasureForkTest is TreasureBase {
         vaultFactory.newVault(address(1), me, 0, "");
     }
 
-    function test_cannotOverfill() public {
+    function test_overfillTakesOnlyWhatIsMissing() public {
         TreasureLauncher l = _create(TARGET);
+        uint256 before = IUsd(USD).balanceOf(me);
+        vm.startPrank(me);
+        l.contribute(1); // a front-run of 1 wei
+        l.contribute(TARGET);
+        vm.stopPrank();
+        assertTrue(l.launched());
+        assertEq(before - IUsd(USD).balanceOf(me), TARGET);
+        assertEq(l.contributions(me), TARGET);
+    }
+
+    function test_refusesAMapTheServerDidNotSign() public {
+        TreasureConfig memory c = _config(TARGET, 0xBAD);
+        uint256 fee = IPortal(portal).SALT_LOCK_FEE();
         vm.prank(me);
-        vm.expectRevert(TreasureLauncher.TargetExceeded.selector);
-        l.contribute(TARGET + 1);
+        vm.expectRevert();
+        IPortal(portal).newLauncher{value: fee}(address(launcherFactory), abi.encode(c));
     }
 
     function test_smallestTarget() public {

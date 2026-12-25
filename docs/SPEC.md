@@ -35,7 +35,7 @@ Entry for the BNB Privacy Hackathon, Flap track. Vietnamese version: [SPEC.vi.md
 - **The seed is a block hash.** The block's validator has a little influence over it. The hash can be read for 256 blocks. If nobody opens the island in that time, a new block is picked.
 - **One-person trusted setup.** Good enough for a testnet demo. Real money needs a multi-party setup.
 - **Not audited.** Prizes depend on chance, so real-money use needs legal advice.
-- If the server goes silent for 10 minutes, the dig counts as a hit. Funds do not get stuck, and silence never helps the house.
+- If no answer arrives within 10 minutes, anyone can close the dig. It pays nothing and the turn is not returned, so withholding a miss earns nothing. The server can withhold an answer from a digger.
 
 ## Status
 

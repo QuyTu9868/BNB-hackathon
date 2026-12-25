@@ -1,0 +1,7 @@
+- `npm install` lỗi trên Windows ('TARGET_TOOL' is not recognized) -> postinstall của @foundry-rs dùng cú pháp Unix -> thêm .npmrc ignore-scripts=true
+- Đào trượt vẫn lấy được thưởng -> settleTimeout tính là trúng -> quá hạn đóng lượt, không trả, không hoàn lượt
+- Creator biết trước bản đồ -> factory nhận mọi mapCommit -> bắt chữ ký của máy chủ (khoá suy từ MAP_SECRET)
+- Góp 1 wei chặn được launch -> contribute revert khi góp dư -> chỉ lấy phần còn thiếu
+- Giữ kết quả chờ rương to -> thưởng tính lúc settle -> chốt lúc đào, không cho đào rương trống
+- /deploy sinh MAP_SECRET mới cho factory cũ -> chỉ hiện secret ngay sau lần deploy đó
+- Bấm ô người khác báo "Bạn thắng" -> không so digger với ví

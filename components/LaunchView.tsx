@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { parseEventLogs, parseUnits, type Address } from "viem";
+import { isAddressEqual, parseEventLogs, parseUnits, type Address } from "viem";
 import { useAccount, useConfig, useReadContract } from "wagmi";
 import { getBlockNumber, readContract } from "wagmi/actions";
 import { launcherAbi, routerAbi, taxProcessorAbi, tokenAbi, vaultAbi } from "@/lib/abi";
@@ -110,6 +110,9 @@ function Raise({ launch, launcher }: { launch: Launch; launcher: Address }) {
       setText("");
     });
   const short = !!address && !!amount && amount > launch.usd;
+  // Digs this wallet would hold after backing, so a small amount is not a surprise.
+  const total = launch.share + (amount && amount < left ? amount : amount ? left : 0n);
+  const digs = (total * DIGS_PER_ROUND) / launch.target;
   return (
     <section className="panel">
       <h2>{t.step.back}</h2>
@@ -125,6 +128,7 @@ function Raise({ launch, launcher }: { launch: Launch; launcher: Address }) {
         <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} data-testid="back-amount" />
       </label>
       <button type="button" className="link" onClick={() => setText(String(left / 10n ** 18n) + fraction(left))}>{t.fillRest}</button>
+      {amount ? <p className="hint">{digs > 0n ? t.digsFor(String(digs)) : t.noDigsFor(show((launch.target + DIGS_PER_ROUND - 1n) / DIGS_PER_ROUND, lang))}</p> : null}
       {short && <p className="error">{t.notEnough}</p>}
       <TxButton onClick={back} disabled={!amount || amount > left || short} testId="back">{t.back}</TxButton>
     </section>
@@ -274,9 +278,12 @@ function Island({ launch, game, launcher }: { launch: Launch; game: Game; launch
   };
   const result = (cell: number, logs: Parameters<typeof parseEventLogs>[0]["logs"]) => {
     const [event] = parseEventLogs({ abi: vaultAbi, eventName: "Settled", logs });
-    const { hit, paid } = event.args;
+    const { hit, paid, timedOut, digger } = event.args;
     const name = cellName(cell);
-    return !hit ? t.missMsg(name) : paid > 0n ? t.hitMsg(name, show(paid, lang)) : t.hitUnpaid(name);
+    if (timedOut) return t.expiredMsg(name);
+    if (!hit) return t.missMsg(name);
+    if (paid === 0n) return t.hitUnpaid(name);
+    return address && isAddressEqual(digger, address) ? t.hitMsg(name, show(paid, lang)) : t.hitOther(name, show(paid, lang));
   };
   const dig = (cell: number) =>
     run(async (tools) => {
@@ -293,7 +300,7 @@ function Island({ launch, game, launcher }: { launch: Launch; game: Game; launch
       await send(t.tx.next, { ...vault, functionName: "nextRound" });
     });
 
-  const canDig = ready && isOpen && game.digsLeft > 0n;
+  const canDig = ready && isOpen && game.digsLeft > 0n && game.chest >= 10n; // the vault refuses a zero prize
   // One unanswered dig is offered at a time: the one the user picked, else the first of their own.
   const mine = game.cells.findIndex((c) => c.mine && c.state === "pending");
   const waiting = picked !== null && game.cells[picked].state === "pending" ? picked : mine;

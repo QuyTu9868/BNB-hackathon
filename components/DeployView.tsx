@@ -5,6 +5,7 @@ import { useAccount, useConfig } from "wagmi";
 import { getTransactionCount } from "wagmi/actions";
 import { chain } from "@/lib/config";
 import artifacts from "@/lib/deploy-artifacts.json";
+import { mapSigner } from "@/lib/signer.mjs";
 import { useLang } from "./Providers";
 import { FriendlyError, TxButton, useTx } from "./TxProvider";
 
@@ -24,7 +25,7 @@ export function DeployView() {
   const key = `deploy-${chain.id}-${address}`;
   useEffect(() => {
     setProgress(JSON.parse(localStorage.getItem(key) ?? "{}"));
-    setSecret(toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2));
+    setSecret(""); // never regenerated for factories that already exist
   }, [key]);
 
   const deploy = () =>
@@ -51,14 +52,18 @@ export function DeployView() {
         if (!matched) throw new FriendlyError(t.deployMoved);
         save({ vaultFactory: r.contractAddress!, launcherNonce });
       }
-      const r = await tools.deploy(t.deployStep(3), contract("TreasureLauncherFactory", [p.vaultFactory]));
+      // The factory only accepts maps signed with a key derived from this secret, so the two belong together.
+      const fresh = toHex(crypto.getRandomValues(new Uint8Array(32))).slice(2);
+      const r = await tools.deploy(t.deployStep(3), contract("TreasureLauncherFactory", [p.vaultFactory, mapSigner(fresh).address]));
       const expected = getContractAddress({ from: address!, nonce: BigInt(p.launcherNonce!) });
       if (!isAddressEqual(r.contractAddress!, expected)) throw new FriendlyError(t.deployMoved);
+      setSecret(fresh);
       save({ launcherFactory: r.contractAddress! });
       tools.finish(t.deployDone);
     });
 
-  const settings = `NEXT_PUBLIC_LAUNCHER_FACTORY=${progress.launcherFactory}\nNEXT_PUBLIC_VAULT_FACTORY=${progress.vaultFactory}\nMAP_SECRET=${secret}`;
+  const settings = `NEXT_PUBLIC_LAUNCHER_FACTORY=${progress.launcherFactory}\nNEXT_PUBLIC_VAULT_FACTORY=${progress.vaultFactory}`
+    + (secret ? `\nMAP_SECRET=${secret}` : "");
   return (
     <main className="page deploy">
       <h1>{t.deployTitle}</h1>
@@ -66,7 +71,7 @@ export function DeployView() {
       {progress.launcherFactory && (
         <section className="panel">
           <h2>{t.deployDone}</h2>
-          <p>{t.deployNext}</p>
+          <p>{secret ? t.deployNext : t.secretGone}</p>
           <pre data-testid="settings">{settings}</pre>
           <button
             type="button" className="button"

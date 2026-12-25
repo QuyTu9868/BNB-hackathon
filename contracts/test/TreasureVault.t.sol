@@ -127,6 +127,7 @@ contract TreasureVaultTest is TreasureBase {
         TreasureVault v2 =
             TreasureVault(payable(LibClone.clone(address(new TreasureVault(address(new DigVerifier()))))));
         v2.initialize(address(0xBEEF), address(l2));
+        usd.mint(address(v2), 1 ether);
         _openIsland(v2);
         vm.prank(me);
         v2.dig(hitProof.cell);
@@ -151,7 +152,7 @@ contract TreasureVaultTest is TreasureBase {
         _settle(hitProof, true);
     }
 
-    function test_silenceCountsAsHit() public {
+    function test_silenceClosesTheDigAndPaysNothing() public {
         _openIsland(vault);
         _dig(me, missProof.cell);
         vm.warp(block.timestamp + 10 minutes);
@@ -159,7 +160,25 @@ contract TreasureVaultTest is TreasureBase {
         vault.settleTimeout(missProof.cell);
         vm.warp(block.timestamp + 1);
         vault.settleTimeout(missProof.cell);
+        assertEq(usd.balanceOf(me), 0);
+        assertEq(vault.chest(), 1000 ether);
+        assertEq(vault.pendingDigs(), 0);
+        assertEq(vault.digsUsed(1, me), 1); // the turn is not returned
+    }
+
+    function test_prizeIsFixedAtTheDig() public {
+        _openIsland(vault);
+        _dig(me, hitProof.cell);
+        usd.mint(address(vault), 99_000 ether); // tax keeps arriving while the answer is held back
+        _settle(hitProof, true);
         assertEq(usd.balanceOf(me), 100 ether);
+    }
+
+    function test_cannotDigAnEmptyChest() public {
+        _openIsland(vault);
+        deal(address(usd), address(vault), 0);
+        vm.expectRevert(TreasureVault.EmptyChest.selector);
+        _dig(me, 0);
     }
 
     function test_digLimits() public {

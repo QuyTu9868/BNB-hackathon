@@ -11,7 +11,9 @@
 
 ## Web app and map server
 
-- **Nothing to store.** Each launch's map secret is an HMAC of `MAP_SECRET` with the factory, creator and salt. If `MAP_SECRET` is lost, open digs time out and pay as hits.
+- **Signed commits.** The factory accepts a map commit only with a signature from a key derived from `MAP_SECRET`, so a creator cannot bring a map they can read. Launches can only be created through this server.
+- **No prize on timeout.** The contract cannot tell a silent server from a digger who never asked, so an expired dig pays nothing.
+- **Nothing to store.** Each launch's map secret is an HMAC of `MAP_SECRET` with the factory, creator and salt. If `MAP_SECRET` is lost, open digs expire without a prize.
 - **No peeking.** `/api/proof` checks that the launch comes from our factory, that the vault comes from ours, and that the cell was dug at least `CONFIRMATIONS` blocks ago.
 - **Two signatures per dig.** The second one posts the proof. The server could post it, but then it would need a funded key.
 - **Opening the island often takes two signatures.** Block hashes can be read for 256 blocks, which is a few minutes on BNB testnet. If that has passed, the first call picks a new block.

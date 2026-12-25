@@ -30,6 +30,7 @@ export function encodeLaunchConfig(c: {
   targetRaise: bigint;
   saleDuration: bigint;
   mapCommit: bigint;
+  mapSig: Hex;
 }): Hex {
   return encodeAbiParameters(
     [
@@ -44,6 +45,7 @@ export function encodeLaunchConfig(c: {
           { name: "targetRaise", type: "uint256" },
           { name: "saleDuration", type: "uint256" },
           { name: "mapCommit", type: "uint256" },
+          { name: "mapSig", type: "bytes" },
         ],
       },
     ],

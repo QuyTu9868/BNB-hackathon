@@ -16,7 +16,7 @@ Hidden Treasure is a game built into a token launch. A token launches through Fl
 
 **What is private.** Cells nobody has dug. The creator commits to a secret before the raise, and a block hash taken after launch is mixed in, so the creator can't pick where treasure lands. Each dig is answered with a Groth16 proof that shows one cell and says nothing about the others. The contract checks the proof before it pays.
 
-**What is not private.** Dug cells, diggers and prizes are public. Whoever runs the map server can read the map, and could tell a friend. If the server stays silent for 10 minutes, the dig pays as a hit, so nobody's prize gets stuck.
+**What is not private.** Dug cells, diggers and prizes are public. Whoever runs the map server can read the map, and could tell a friend. The server can also refuse to answer; after 10 minutes the dig is closed without a prize.
 
 **Status.** Unaudited testnet prototype with a one-person trusted setup. The full flow works with one wallet and is covered by contract, circuit and browser tests.
 
@@ -26,7 +26,7 @@ Hidden Treasure is a game built into a token launch. A token launches through Fl
 >
 > **Cái gì được giấu.** Những ô chưa ai đào. Người tạo cam kết một secret trước khi gọi vốn, rồi trộn với hash của một block sau khi ra mắt, nên người tạo không chọn được chỗ đặt kho báu. Mỗi lượt đào được trả lời bằng một bằng chứng Groth16, cho thấy một ô và không nói gì về các ô khác. Contract kiểm tra bằng chứng rồi mới trả thưởng.
 >
-> **Cái gì không được giấu.** Ô đã đào, người đào và tiền thưởng là công khai. Người vận hành máy chủ bản đồ đọc được bản đồ và có thể mách bạn mình. Nếu máy chủ im lặng 10 phút, lượt đào được trả như một lần trúng, nên không ai bị kẹt thưởng.
+> **Cái gì không được giấu.** Ô đã đào, người đào và tiền thưởng là công khai. Người vận hành máy chủ bản đồ đọc được bản đồ và có thể mách bạn mình. Máy chủ cũng có thể không trả lời; sau 10 phút lượt đào bị đóng, không có thưởng.
 >
 > **Trạng thái.** Bản thử trên testnet, chưa audit, trusted setup do một người làm. Toàn bộ luồng chạy được bằng một ví và có test cho contract, mạch ZK và trình duyệt.
 
@@ -77,7 +77,7 @@ If you want to add your own voice, this script fits the timing:
 | 0:28 | Now a new block draws the map. | Giờ một block mới vẽ ra bản đồ. |
 | 0:31 | I dig A1. Nothing. I dig H1, and that's treasure. | Tôi đào A1. Không có gì. Tôi đào H1, và trúng kho báu. |
 | 0:44 | The secret is locked before the raise. A later block shuffles the map. Each dig gets a proof of one cell only. | Secret bị khóa trước khi gọi vốn. Một block sau đó xáo bản đồ. Mỗi lượt đào nhận bằng chứng của đúng một ô. |
-| 0:57 | The server's operator can read the map, but can't change it. If the server goes silent, your dig pays as a hit. | Người chạy máy chủ đọc được bản đồ nhưng không đổi được. Máy chủ im lặng thì lượt đào của bạn tính là trúng. |
+| 0:57 | The server's operator can read the map, but can't change it. Each answer comes with a proof the contract checks. | Người chạy máy chủ đọc được bản đồ nhưng không đổi được. Câu trả lời nào cũng kèm bằng chứng để contract kiểm tra. |
 | 1:04 | Hidden Treasure, on Flap. | Hidden Treasure, trên Flap. |
 
 ## Checklist

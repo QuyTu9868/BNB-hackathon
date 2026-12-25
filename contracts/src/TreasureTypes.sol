@@ -11,6 +11,7 @@ struct TreasureConfig {
     uint256 targetRaise; // the launch runs when exactly this much is raised
     uint256 saleDuration; // seconds
     uint256 mapCommit; // Poseidon(secret): fixes the map secret before anyone contributes
+    bytes mapSig; // the map server's signature over this commit, so a creator cannot bring a map they can read
 }
 
 /// @notice What the vault reads from the launcher that created it.

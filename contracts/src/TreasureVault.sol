@@ -15,10 +15,12 @@ import {ITreasureLauncher, IDigVerifier} from "src/TreasureTypes.sol";
 ///         A cell holds treasure when the low 3 bits of Poseidon(secret, seed, cell) are zero (1 in 8 on average).
 ///         - `secret` is committed before the raise starts, so it cannot be swapped later.
 ///         - `seed` is a block hash taken after the launch, so nobody can choose where treasure lands.
+///         - the prize of a dig is fixed when the cell is dug, so holding an answer back earns nothing.
 ///         - each dig is answered by a zero-knowledge proof that reveals that one cell and nothing else.
 ///
 ///         Trust limit: whoever knows `secret` can compute the whole map once the seed is known.
-///         Liveness: if no proof arrives within PROOF_TIMEOUT, the dig counts as a hit. Silence never pays the house.
+///         Liveness: a dig with no proof within PROOF_TIMEOUT can be closed by anyone. It pays nothing and the turn
+///         is not returned, so a digger gains nothing by withholding a miss. The map server can withhold an answer.
 contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard {
     using SafeTransferLib for address;
 
@@ -35,6 +37,7 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
         uint64 dugAt;
         bool settled;
         bool hit;
+        uint256 prize; // 10% of the chest at the time of the dig
     }
 
     IDigVerifier public immutable verifier;
@@ -67,6 +70,7 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
     error BadProof();
     error ProofStillPossible();
     error RoundNotOver();
+    error EmptyChest();
 
     event SeedRearmed(uint256 indexed round, uint256 seedBlock);
     event IslandOpened(uint256 indexed round, uint256 seed);
@@ -129,7 +133,11 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
         if (d.digger != address(0)) revert CellTaken();
         if (digsUsed[round][msg.sender] >= digsAllowed(msg.sender)) revert NoDigsLeft();
 
+        uint256 prize = chest() * HIT_BPS / 10_000;
+        if (prize == 0) revert EmptyChest();
+
         d.digger = msg.sender;
+        d.prize = prize;
         d.dugAt = uint64(block.timestamp);
         ++digsUsed[round][msg.sender];
         ++roundDigs;
@@ -147,11 +155,11 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
         _settle(d, cell, hit, false);
     }
 
-    /// @notice No proof in time: the dig counts as a hit. Anyone can call it, the prize goes to the digger.
+    /// @notice No proof in time: close the dig so the round can move on. Nothing is paid. Anyone can call it.
     function settleTimeout(uint256 cell) external nonReentrant {
         Dig storage d = _pending(cell);
         if (block.timestamp <= d.dugAt + PROOF_TIMEOUT) revert ProofStillPossible();
-        _settle(d, cell, true, true);
+        _settle(d, cell, false, true);
     }
 
     /// @notice Start a new map once every dig is settled and the round is used up or a day old.
@@ -179,7 +187,12 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
         d.settled = true;
         d.hit = hit;
         --pendingDigs;
-        uint256 paid = hit ? chest() * HIT_BPS / 10_000 : 0;
+        uint256 paid;
+        if (hit) {
+            // Never more than 10% of what is in the chest now, so earlier payouts cannot be overdrawn.
+            uint256 cap = chest() * HIT_BPS / 10_000;
+            paid = d.prize < cap ? d.prize : cap;
+        }
         // A payout the token refuses (for example a blocked wallet) stays in the chest, so it cannot freeze the round.
         if (paid != 0 && !_tryTransfer(d.digger, paid)) {
             emit PayoutFailed(d.digger, paid);
@@ -198,7 +211,7 @@ contract TreasureVault is DirectLaunchVaultBase, Initializable, ReentrancyGuard 
         return string.concat(
             "TreasureVault: all revenue goes to a chest won by backers of launcher ",
             LibString.toHexStringChecksummed(launcher),
-            ", who dig cells on a hidden 8x8 map. No fee and no creator share. Each hit pays 10% of the chest; a dig left unproven for 10 minutes counts as a hit. The holder of the map secret can compute the map. Round ",
+            ", who dig cells on a hidden 8x8 map. No fee and no creator share. A hit pays 10% of the chest as it stood at the dig; a dig left unproven for 10 minutes is closed without a prize. The holder of the map secret can compute the map. Round ",
             LibString.toString(round),
             ", chest ",
             LibString.toString(chest()),
