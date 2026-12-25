@@ -1,0 +1,23 @@
+{
+  "name": "hidden-treasure",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "circuit": "bash scripts/build-circuit.sh",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "test:prover": "node --test prover/treasure.test.mjs",
+    "test:contracts": "cd contracts && forge test"
+  },
+  "dependencies": {
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.2.0",
+    "snarkjs": "0.8.1",
+    "solady": "0.1.27"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "1.7.1",
+    "@foundry-rs/forge": "1.7.1",
+    "circom2": "0.2.23",
+    "forge-std": "github:foundry-rs/forge-std#v1.11.0"
+  }
+}
