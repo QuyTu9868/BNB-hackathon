@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   use: { baseURL: "http://localhost:3000", viewport: { width: 1280, height: 900 } },
   projects: [
-    { name: "main", testMatch: /(story|guards)\.spec/ },
+    { name: "main", testMatch: /(story|guards|deploy)\.spec/ },
     // Moves the chain's clock forward, so it runs last and one test at a time.
     { name: "time", testMatch: /time\.spec/, fullyParallel: false, dependencies: ["main"] },
   ],

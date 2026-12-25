@@ -2,20 +2,22 @@
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-import { BaseError, ContractFunctionRevertedError, type Abi, type Address, type Hash, type TransactionReceipt } from "viem";
+import { BaseError, ContractFunctionRevertedError, type Abi, type Address, type Hash, type Hex, type TransactionReceipt } from "viem";
 import { useAccount, useConfig, useSwitchChain } from "wagmi";
-import { simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { deployContract, simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { chain, EXPLORER, FAUCET } from "@/lib/config";
 import type { Messages } from "@/lib/i18n";
 import { useLang } from "./Providers";
 
 type Call = { address: Address; abi: Abi | readonly unknown[]; functionName: string; args?: readonly unknown[]; value?: bigint };
+type Creation = { abi: readonly unknown[]; bytecode: Hex; args?: readonly unknown[] };
 type Phase = "working" | "signing" | "pending" | "success" | "error";
 type Status = { phase: Phase; label: string; hash?: Hash; faucet?: boolean };
 
 /** Tools handed to an action: send a transaction, show a note, or end with a message of its own. */
 export type TxTools = {
   send: (label: string, call: Call) => Promise<TransactionReceipt>;
+  deploy: (label: string, contract: Creation) => Promise<TransactionReceipt>;
   note: (label: string) => void;
   finish: (message: string) => void;
 };
@@ -58,6 +60,13 @@ export function TxProvider({ children }: { children: ReactNode }) {
       let hash: Hash | undefined;
       let last = "";
       let ending = "";
+      const confirm = async (label: string, sent: Hash) => {
+        setStatus({ phase: "pending", label, hash: sent });
+        const receipt = await waitForTransactionReceipt(config, { hash: sent, chainId: chain.id });
+        await queryClient.invalidateQueries();
+        if (receipt.status !== "success") throw new FriendlyError(t.err.reverted);
+        return receipt;
+      };
       const send: TxTools["send"] = async (label, call) => {
         last = label;
         // Public RPC nodes can lag a block behind each other, so a follow-up call gets a few tries.
@@ -75,15 +84,19 @@ export function TxProvider({ children }: { children: ReactNode }) {
         }
         setStatus({ phase: "signing", label });
         hash = await writeContract(config, request as never);
-        setStatus({ phase: "pending", label, hash });
-        const receipt = await waitForTransactionReceipt(config, { hash, chainId: chain.id });
-        await queryClient.invalidateQueries();
-        if (receipt.status !== "success") throw new FriendlyError(t.err.reverted);
-        return receipt;
+        return confirm(label, hash);
+      };
+      const deploy: TxTools["deploy"] = async (label, contract) => {
+        last = label;
+        hash = undefined;
+        setStatus({ phase: "signing", label });
+        hash = await deployContract(config, { ...contract, account, chainId: chain.id } as never);
+        return confirm(label, hash);
       };
       try {
         await action({
           send,
+          deploy,
           note: (label) => setStatus({ phase: "working", label }),
           finish: (message) => (ending = message),
         });

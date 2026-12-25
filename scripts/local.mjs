@@ -1,5 +1,5 @@
 // Runs the whole app on this machine: a private copy of BNB testnet (anvil fork), our contracts, and the web app.
-// No key is needed: anvil signs for any address. Build the contracts first: cd contracts && forge build
+// No key is needed: anvil signs for any address.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -34,9 +34,10 @@ for (let i = 0; ; i++) {
 
 const account = "0x00000000000000000000000000000000de9107e5"; // made-up local deployer
 await client.setBalance({ address: account, value: 10n ** 18n });
+const artifacts = JSON.parse(readFileSync(join(root, "lib/deploy-artifacts.json"), "utf8"));
 async function deploy(name, args = []) {
-  const { abi, bytecode } = JSON.parse(readFileSync(join(root, `contracts/out/${name}.sol/${name}.json`), "utf8"));
-  const hash = await client.sendTransaction({ account, data: encodeDeployData({ abi, bytecode: bytecode.object, args }) });
+  const { abi, bytecode } = artifacts[name]; // the same files the deploy page uses
+  const hash = await client.sendTransaction({ account, data: encodeDeployData({ abi, bytecode, args }) });
   const receipt = await client.waitForTransactionReceipt({ hash, pollingInterval: 300 });
   if (receipt.status !== "success") throw new Error(`${name} failed to deploy`);
   console.log(`${name}: ${receipt.contractAddress} (gas ${receipt.gasUsed})`);

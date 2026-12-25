@@ -29,6 +29,20 @@ export async function commitFor(creator: Address, salt: Hex): Promise<string> {
   return String(await commitOf(secretFor(creator, salt)));
 }
 
+// A cell's answer never changes, so repeated requests reuse one proof instead of costing CPU each time.
+type Proof = Awaited<ReturnType<typeof proveDig>>;
+const proofs = new Map<string, Promise<Proof>>();
+function proveOnce(key: string, input: { secret: bigint; seed: bigint; cell: number }): Promise<Proof> {
+  let proof = proofs.get(key);
+  if (!proof) {
+    if (proofs.size >= 1000) proofs.delete(proofs.keys().next().value!);
+    proof = proveDig(input);
+    proof.catch(() => proofs.delete(key));
+    proofs.set(key, proof);
+  }
+  return proof;
+}
+
 /** Proves one cell, only after the chain shows that somebody paid a dig for it. */
 export async function proofFor(launcher: Address, cell: number) {
   if (!Number.isInteger(cell) || cell < 0 || cell >= CELLS) throw new Refused("bad_request");
@@ -69,6 +83,6 @@ export async function proofFor(launcher: Address, cell: number) {
 
   const secret = secretFor(creator, salt);
   if ((await commitOf(secret)) !== mapCommit) throw new Refused("unknown_launch");
-  const { hit, a, b, c } = await proveDig({ secret, seed, cell });
+  const { hit, a, b, c } = await proveOnce(`${vault}|${seed}|${cell}`, { secret, seed, cell });
   return { cell, hit, a, b, c };
 }

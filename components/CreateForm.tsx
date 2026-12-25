@@ -50,7 +50,9 @@ export function CreateForm() {
       router.push(`/launch/${event.args.launcher}`);
     });
 
-  if (isAddressEqual(LAUNCHER_FACTORY, zeroAddress)) return <p className="notice">{t.notConfigured}</p>;
+  if (isAddressEqual(LAUNCHER_FACTORY, zeroAddress)) {
+    return <p className="notice">{t.notConfigured} <Link href="/deploy">{t.deployLink}</Link></p>;
+  }
   return (
     <form className="panel" onSubmit={(e) => e.preventDefault()}>
       <h2>{t.createTitle}</h2>

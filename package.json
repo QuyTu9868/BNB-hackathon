@@ -11,7 +11,8 @@
     "circuit": "bash scripts/build-circuit.sh",
     "fixtures": "node scripts/make-fixtures.mjs",
     "test:prover": "node --test prover/treasure.test.mjs",
-    "test:contracts": "cd contracts && forge test"
+    "test:contracts": "cd contracts && forge test",
+    "artifacts": "cd contracts && forge build && cd .. && node scripts/export-artifacts.mjs"
   },
   "dependencies": {
     "@rainbow-me/rainbowkit": "2.2.11",
