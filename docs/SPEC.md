@@ -43,4 +43,5 @@ Entry for the BNB Privacy Hackathon, Flap track. Vietnamese version: [SPEC.vi.md
 - [x] Contracts, tested with one wallet against Flap's real Portal on a fork of BNB testnet
 - [x] Map server and web app, tested in a browser on a local copy of BNB testnet
 - [ ] BNB testnet deployment
-- [ ] Video, X post and submission
+- [x] Video, X post and project description
+- [ ] Submission

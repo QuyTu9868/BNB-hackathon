@@ -18,4 +18,7 @@
 - **Browser wallets only.** WalletConnect needs an account, so it is left out.
 - **5% slippage** on trades, after tax.
 - **Launch gas** is about 5 million.
-- **No rate limit** on the API yet. Each proof takes a fraction of a second of CPU.
+- **Spam.** The server proves each dug cell once and reuses the answer. There is no per-visitor limit.
+- **Deploy page.** The two factories store each other's address, so the page predicts the second one from the wallet's nonce and redoes the first if the nonce moves.
+- **npm audit** lists 20 high warnings with no fix available. All are inside WalletConnect, Reown and MetaMask SDK code that RainbowKit installs and this app does not load.
+- **After changing a contract** run `npm run artifacts`, because the deploy page uses a committed copy of the bytecode.

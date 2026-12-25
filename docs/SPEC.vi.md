@@ -43,4 +43,5 @@ Bài dự thi BNB Privacy Hackathon, track Flap. Bản tiếng Anh: [SPEC.md](SP
 - [x] Contract, đã test bằng một ví với Portal thật của Flap trên bản sao BNB testnet
 - [x] Máy chủ bản đồ và trang web, đã test bằng trình duyệt trên bản sao BNB testnet
 - [ ] Deploy lên BNB testnet
-- [ ] Video, bài X và nộp bài
+- [x] Video, bài X và mô tả dự án
+- [ ] Nộp bài
