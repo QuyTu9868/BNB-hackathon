@@ -255,6 +255,8 @@ function Island({ launch, game, launcher }: { launch: Launch; game: Game; launch
         await waitForBlock();
       }
       await send(t.tx.open, { ...vault, functionName: "openIsland" });
+      // A signature that came too late only picks a new block and still succeeds.
+      if ((await read("seed")) === 0n) throw new FriendlyError(t.err.openAgain);
     });
 
   const answer = async ({ send, note, finish }: TxTools, cell: number) => {

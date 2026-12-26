@@ -118,6 +118,7 @@ const en = {
     faucet: "Get free tBNB",
     noAnswer: "The map server did not answer. Try again. After 10 minutes this dig expires without a prize.",
     server: "The map server is not available. Try again later.",
+    openAgain: "The signature came too late, so a new block was chosen. Open the island again.",
     reverted: "The transaction failed on-chain.",
     unknown: "Something went wrong:",
     contract: {
@@ -255,6 +256,7 @@ const vi: typeof en = {
     faucet: "Lấy tBNB miễn phí",
     noAnswer: "Máy chủ bản đồ không trả lời. Hãy thử lại. Sau 10 phút lượt đào này hết hạn, không có thưởng.",
     server: "Máy chủ bản đồ không hoạt động. Hãy thử lại sau.",
+    openAgain: "Ký hơi muộn nên hệ thống đã chọn block mới. Hãy mở đảo lại.",
     reverted: "Giao dịch thất bại on-chain.",
     unknown: "Có lỗi:",
     contract: {

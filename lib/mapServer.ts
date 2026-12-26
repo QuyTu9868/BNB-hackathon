@@ -6,7 +6,7 @@ import { CELLS, chain, LAUNCHER_FACTORY, PORTAL, RPC_URL, VAULT_FACTORY } from "
 import { commitOf, proveDig } from "../prover/treasure.mjs";
 import { signMap } from "./signer.mjs";
 
-const client = createPublicClient({ chain, transport: http(RPC_URL) });
+const client = createPublicClient({ chain, transport: http(process.env.RPC_URL || RPC_URL) });
 
 export type ProofRefusal = "bad_request" | "unknown_launch" | "not_dug" | "already_settled";
 export class Refused extends Error {
