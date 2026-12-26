@@ -18,3 +18,5 @@ Source verified on Sourcify (exact match).
 - TreasureLauncherFactory: [`0x146211243f6381565b6c57dA9dD03a547295BA3A`](https://testnet.bscscan.com/address/0x146211243f6381565b6c57dA9dD03a547295BA3A)
 - TreasureVaultFactory: [`0x57a847adb9ea784678f7582cbf54252952ef9efe`](https://testnet.bscscan.com/address/0x57a847adb9ea784678f7582cbf54252952ef9efe)
 - DigVerifier: [`0x20c623ae1da4c32d096443097a6d523c1b2caf60`](https://testnet.bscscan.com/address/0x20c623ae1da4c32d096443097a6d523c1b2caf60)
+
+Live site: https://hidden-treasure-eight.vercel.app, demo launch `0xE6ab61BbF85F0Ab63Fe7d73B2c16dBFa8Da1C4b3`.
