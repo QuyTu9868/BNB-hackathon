@@ -59,5 +59,7 @@ start(process.execPath, [require.resolve("next/dist/bin/next"), "dev", "-p", "30
   NEXT_PUBLIC_VAULT_FACTORY: vaultFactory,
   NEXT_PUBLIC_DEMO_LAUNCHER: "",
   MAP_SECRET,
+  // anvil's public dev account, funded on the local chain only
+  FAUCET_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
   CONFIRMATIONS: "3",
 });

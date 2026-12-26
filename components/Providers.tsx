@@ -5,6 +5,7 @@ import { injectedWallet } from "@rainbow-me/rainbowkit/wallets";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { createConfig, http, WagmiProvider } from "wagmi";
+import { burnerWallet } from "@/lib/burner";
 import { chain, RPC_URL } from "@/lib/config";
 import { messages, type Lang, type Messages } from "@/lib/i18n";
 import { TxProvider } from "./TxProvider";
@@ -12,7 +13,7 @@ import { TxProvider } from "./TxProvider";
 // Browser wallets only (extensions and wallet-app browsers), so no WalletConnect account is needed.
 const wagmiConfig = createConfig({
   chains: [chain],
-  connectors: connectorsForWallets([{ groupName: "Wallets", wallets: [injectedWallet] }], {
+  connectors: connectorsForWallets([{ groupName: "Wallets", wallets: [injectedWallet, burnerWallet] }], {
     appName: "Hidden Treasure",
     projectId: "unused",
   }),
