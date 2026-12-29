@@ -1,6 +1,6 @@
 # Submission pack
 
-Each text is in English, with a Vietnamese translation below it. Replace `https://hidden-treasure-eight.vercel.app` and `[VIDEO]` with your links.
+Each text is in English, with a Vietnamese translation below it. Replace `[VIDEO]` with your video link.
 
 ## Tagline
 
