@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { simulateCalls } from "viem/actions";
 import { isAddressEqual, parseEventLogs, parseUnits, type Address } from "viem";
 import { useAccount, useConfig, useReadContract } from "wagmi";
-import { getBlockNumber, readContract } from "wagmi/actions";
+import { getBlockNumber, getPublicClient, readContract } from "wagmi/actions";
 import { launcherAbi, routerAbi, taxProcessorAbi, tokenAbi, vaultAbi } from "@/lib/abi";
 import { CELLS, chain, DIGS_PER_ROUND, PROOF_TIMEOUT, ROUND_DURATION, ROUTER, USD } from "@/lib/config";
 import { cellName, parseAmount, show } from "@/lib/format";
@@ -159,6 +160,7 @@ function Trade({ launch, market }: { launch: Launch; market: Market }) {
   const { run } = useTx();
   const { address } = useAccount();
   const approve = useApproval();
+  const config = useConfig();
   const [selling, setSelling] = useState(false);
   const [text, setText] = useState("");
   const amount = parseAmount(text);
@@ -174,10 +176,19 @@ function Trade({ launch, market }: { launch: Launch; market: Market }) {
   const swap = () =>
     run(async ({ send }) => {
       await approve(send, from, ROUTER, amount!);
-      await send(t.tx.swap, {
+      const call = (min: bigint) => ({
         address: ROUTER, abi: routerAbi, functionName: "swapExactTokensForTokensSupportingFeeOnTransferTokens",
-        args: [amount!, (out! * 95n) / 100n, [from, to], address!, launch.now + 1200n], // accepts a 5% price move
+        args: [amount!, min, [from, to], address!, launch.now + 1200n],
+      }) as const;
+      // A Flap token may sell its collected tax inside this same trade, so only a dry run tells what arrives.
+      const balanceOf = { to, abi: tokenAbi, functionName: "balanceOf", args: [address!] } as const;
+      const { address: router, ...dry } = call(0n);
+      const { results } = await simulateCalls(getPublicClient(config, { chainId: chain.id })!, {
+        account: address!, calls: [balanceOf, { to: router, ...dry }, balanceOf],
       });
+      if (results[1].error) throw results[1].error;
+      const got = (results[2].result as bigint) - (results[0].result as bigint);
+      await send(t.tx.swap, call((got * 95n) / 100n)); // accepts a 5% price move
       setText("");
     });
   const sweep = () =>

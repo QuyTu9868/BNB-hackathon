@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { chainClient, createLaunch, raiseAll } from "./helpers";
+import { chainClient, createLaunch, done, raiseAll, trade } from "./helpers";
 
 test("a visitor without a wallet can play with a throwaway one", async ({ page }) => {
   await page.goto("/");
@@ -14,5 +14,10 @@ test("a visitor without a wallet can play with a throwaway one", async ({ page }
   await chainClient.setBalance({ address, value: parseEther("0.1") });
   await createLaunch(page, "1500");
   await raiseAll(page);
-  await expect(page.getByTestId("claim")).toBeVisible();
+  await page.getByTestId("claim").click();
+  await done(page, "Collect tokens");
+  // A big buy leaves tax in the token, which it sells inside the next sell: more than 5% under the quote.
+  await trade(page, "2000");
+  await page.getByTestId("sell-tab").click();
+  await trade(page, "50000");
 });

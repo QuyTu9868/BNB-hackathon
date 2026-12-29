@@ -5,3 +5,4 @@
 - Giữ kết quả chờ rương to -> thưởng tính lúc settle -> chốt lúc đào, không cho đào rương trống
 - /deploy sinh MAP_SECRET mới cho factory cũ -> chỉ hiện secret ngay sau lần deploy đó
 - Bấm ô người khác báo "Bạn thắng" -> không so digger với ví
+- Bán sau khi mua lớn báo INSUFFICIENT_OUTPUT_AMOUNT -> token Flap bán thuế gom trong cùng lệnh, thực nhận thấp hơn báo giá >5% -> mô phỏng lệnh để đặt mức tối thiểu
