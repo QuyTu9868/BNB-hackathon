@@ -62,9 +62,9 @@ Attach the video to the post. Add the official Flap and BNB Chain handles yourse
 
 ## Video
 
-[docs/media/hidden-treasure-pitch.mp4](media/hidden-treasure-pitch.mp4), 54 seconds, captions and music, no voice. Recorded on the live site on BNB testnet with a throwaway wallet, waiting time cut.
+[docs/media/hidden-treasure-pitch.mp4](media/hidden-treasure-pitch.mp4), 2 minutes, captions and music, no voice. Recorded on the live site on BNB testnet with a throwaway wallet, waiting time cut and some digs sped up.
 
-> Dài 54 giây, có chữ và nhạc, không có giọng đọc. Quay trên web thật ở BNB testnet bằng ví rác, đã cắt thời gian chờ.
+> Dài 2 phút, có chữ và nhạc, không có giọng đọc. Quay trên web thật ở BNB testnet bằng ví rác, đã cắt thời gian chờ, vài lượt đào được tua nhanh.
 
 ## Checklist
 

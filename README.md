@@ -4,7 +4,7 @@ A token launches on [Flap](https://flap.sh), its trade tax fills a treasure ches
 
 ![A miss and a hit on the island map](docs/media/app.png)
 
-The full flow works with one wallet: launch, back, trade, dig, win. [Watch the 54-second video](docs/media/hidden-treasure-pitch.mp4), read how it works and what it does not hide in the [spec](docs/SPEC.md) ([Tiếng Việt](docs/SPEC.vi.md)), or [put it on BNB testnet](docs/DEPLOY.md).
+The full flow works with one wallet: launch, back, trade, dig, win. [Watch the 2-minute video](docs/media/hidden-treasure-pitch.mp4), read how it works and what it does not hide in the [spec](docs/SPEC.md) ([Tiếng Việt](docs/SPEC.vi.md)), or [put it on BNB testnet](docs/DEPLOY.md).
 
 ## Run it locally
 
