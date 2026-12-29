@@ -1,6 +1,6 @@
 # Submission pack
 
-Each text is in English, with a Vietnamese translation below it. Replace `[SITE]` and `[VIDEO]` with your links.
+Each text is in English, with a Vietnamese translation below it. Replace `https://hidden-treasure-eight.vercel.app` and `[VIDEO]` with your links.
 
 ## Tagline
 
@@ -42,7 +42,7 @@ One thing I can't hide yet: whoever runs the map server can see the map. That's 
 
 Testnet only, unaudited. Built for the BNB Privacy Hackathon.
 
-Try it: [SITE]
+Try it: https://hidden-treasure-eight.vercel.app
 
 > Mình làm một đợt ra mắt token mà thuế giao dịch là kho báu bị chôn.
 >
@@ -54,7 +54,7 @@ Try it: [SITE]
 >
 > Chỉ testnet, chưa audit. Làm cho BNB Privacy Hackathon.
 >
-> Thử ở đây: [SITE]
+> Thử ở đây: https://hidden-treasure-eight.vercel.app
 
 Attach the video to the post. Add the official Flap and BNB Chain handles yourself after checking them on X.
 
@@ -62,23 +62,9 @@ Attach the video to the post. Add the official Flap and BNB Chain handles yourse
 
 ## Video
 
-[docs/media/hidden-treasure-pitch.mp4](media/hidden-treasure-pitch.mp4), 70 seconds, captions and music, no voice. The app footage was recorded on a local copy of BNB testnet, and the video says so.
+[docs/media/hidden-treasure-pitch.mp4](media/hidden-treasure-pitch.mp4), 55 seconds, captions and music, no voice. Recorded on the live site on BNB testnet with a throwaway wallet, waiting time cut.
 
-> Dài 70 giây, có chữ và nhạc, không có giọng đọc. Cảnh quay ứng dụng ghi trên bản sao BNB testnet chạy tại máy, và video có ghi rõ điều đó.
-
-If you want to add your own voice, this script fits the timing:
-
-| Time | English | Tiếng Việt |
-|---|---|---|
-| 0:00 | Everything on-chain is public. This map stays off it. | Mọi thứ on-chain đều công khai. Bản đồ này thì nằm ngoài. |
-| 0:04 | A token launches on Flap, and its trade tax fills a chest. Backers dig for it. | Token ra mắt trên Flap, thuế giao dịch chảy vào rương. Người góp vốn đào tìm nó. |
-| 0:10 | I start a launch, back it, and the token goes live. | Tôi mở gọi vốn, góp đủ, và token ra mắt. |
-| 0:19 | A few trades, and the tax lands in the chest. | Vài lần mua bán, thuế rơi vào rương. |
-| 0:28 | Now a new block draws the map. | Giờ một block mới vẽ ra bản đồ. |
-| 0:31 | I dig A1. Nothing. I dig H1, and that's treasure. | Tôi đào A1. Không có gì. Tôi đào H1, và trúng kho báu. |
-| 0:44 | The secret is locked before the raise. A later block shuffles the map. Each dig gets a proof of one cell only. | Secret bị khóa trước khi gọi vốn. Một block sau đó xáo bản đồ. Mỗi lượt đào nhận bằng chứng của đúng một ô. |
-| 0:57 | The server's operator can read the map, but can't change it. Each answer comes with a proof the contract checks. | Người chạy máy chủ đọc được bản đồ nhưng không đổi được. Câu trả lời nào cũng kèm bằng chứng để contract kiểm tra. |
-| 1:04 | Hidden Treasure, on Flap. | Hidden Treasure, trên Flap. |
+> Dài 55 giây, có chữ và nhạc, không có giọng đọc. Quay trên web thật ở BNB testnet bằng ví rác, đã cắt thời gian chờ.
 
 ## Checklist
 
@@ -86,7 +72,7 @@ Deadline: 15 January 2027, 23:59 UTC (06:59 on 16 January in Vietnam).
 
 > Hạn nộp: 23:59 UTC ngày 15/1/2027, tức 06:59 ngày 16/1 giờ Việt Nam.
 
-- [ ] Site live, following [DEPLOY.md](DEPLOY.md) / Đưa web lên mạng
+- [x] Site live, following [DEPLOY.md](DEPLOY.md) / Đưa web lên mạng
 - [ ] Video uploaded, link opens in a private window / Tải video lên, mở thử link ở cửa sổ ẩn danh
 - [ ] X post published with the video / Đăng bài X kèm video
 - [ ] HackQuest form: repository, site, video and X links, track set to Flap / Điền form HackQuest, chọn track Flap
